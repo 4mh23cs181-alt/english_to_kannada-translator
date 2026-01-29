@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>English → Kannada Translator</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 2rem; }
+      textarea { width: 100%; height: 120px; }
+      button { padding: 0.5rem 1rem; margin-top: 0.5rem; }
+      #result { margin-top: 1rem; padding: 0.75rem; background:#f3f3f3 }
+    </style>
+  </head>
+  <body>
+    <h1>English → Kannada Translator (Text + Speech)</h1>
+    <form id="translate-form">
+      <label for="text">Enter English text:</label>
+      <textarea id="text" name="text" placeholder="Type English text here..."></textarea>
+      <br>
+      <button type="submit">Translate</button>
+    </form>
+
+    <div id="result" style="display:none">
+      <strong>Kannada Translation:</strong>
+      <p id="translated"></p>
+      <audio id="audio" controls></audio>
+      <p><small>If audio doesn't play, click the play button after translation.</small></p>
+    </div>
+
+    <script>
+      const form = document.getElementById('translate-form');
+      const translatedEl = document.getElementById('translated');
+      const resultBox = document.getElementById('result');
+      const audio = document.getElementById('audio');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = document.getElementById('text').value.trim();
+        if (!text) return alert('Please enter some English text.');
+
+        const formData = new FormData();
+        formData.append('text', text);
+
+        const resp = await fetch('/translate', { method: 'POST', body: formData });
+        if (!resp.ok) {
+          alert('Translation failed');
+          return;
+        }
+        const data = await resp.json();
+        translatedEl.textContent = data.translated;
+        resultBox.style.display = 'block';
+
+        // set audio source to TTS of translated text
+        audio.src = '/tts?text=' + encodeURIComponent(data.translated);
+        audio.load();
+      });
+    </script>
+  </body>
+</html>
